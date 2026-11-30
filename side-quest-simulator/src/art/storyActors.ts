@@ -22,7 +22,7 @@ export const STORY_ACTORS: Record<string, InkFigure> = {
     bg: '#22313d', back: MUSTARD,
     under: line('M49 99 L47 109 L35 112 M72 99 L77 109 L90 111', MUSTARD, 3),
     sil: 'M13 72 L31 74 Q42 60 66 69 L76 65 L79 37 Q72 30 79 22 Q88 14 99 22 L106 31 L102 43 L94 47 L95 74 Q100 98 73 105 L44 103 Q24 100 13 72z', fill: BONE,
-    over: shape('M99 31 L119 34 L115 42 L99 41z', MUSTARD) + slit(92, 28, -1, BLOOD, 7) + line('M38 78 L56 73 L69 82 L59 94 L40 91', INK, 2.5),
+    over: shape('M99 31 L116 34 L113 42 L99 41z', MUSTARD) + slit(92, 28, -1, BONE, 7) + line('M38 78 L56 73 L69 82 L59 94 L40 91', INK, 2.5),
   }),
   sock: piece({
     bg: '#33241a', back: MUSTARD,
@@ -44,7 +44,7 @@ export const STORY_ACTORS: Record<string, InkFigure> = {
   wardrobe: piece({
     bg: '#33241a', back: STEEL,
     sil: 'M22 108 L18 18 L100 10 L105 108z', fill: RUST,
-    over: shape('M27 26 L59 23 L60 99 L30 101z', '#b8733c') + black('M64 22 L93 19 L97 98 L65 99z') + line('M42 27 L44 95', '#9a5a2c', 1.8) + shape('M50 56 L56 56 L56 65 L50 65z M68 55 L74 55 L74 64 L68 64z', MUSTARD),
+    over: shape('M27 26 L59 23 L60 99 L30 101z', '#b8733c') + black('M64 22 L93 19 L97 98 L65 99z') + line('M42 27 L44 95 M64 23 L65 97', '#9a5a2c', 1.8) + shape('M50 56 L56 56 L56 65 L50 65z M68 55 L74 55 L74 64 L68 64z', MUSTARD),
   }),
   marrow: piece({
     bg: '#262b1c', back: BLOOD,

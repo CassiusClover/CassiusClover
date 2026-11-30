@@ -1,5 +1,5 @@
 import { STORIES } from '../game/content/stories.generated';
-import { artForRival, CHEF_ART, GIVER_ART, PLUMBER_ART } from './cast';
+import { artForRival, CHEF_ART, GIVER_ART, JUDGE_ART, PLUMBER_ART } from './cast';
 import { ART } from './creatures';
 import { BLOOD, BONE, INK, MOSS, MUSTARD, PLUM, RUST, STEEL, black, flat, glare, instance, line, shape, type InkArt, type InkFigure } from './ink';
 
@@ -37,15 +37,16 @@ const tax = (audit = false) => panel(audit ? 'Two dragons disagree over one very
   forms(117, 65) + desk() + form(165, 72, .62, -7) + coins(204, 79));
 const soup = (escape = false) => panel(escape ? 'The soup flees on tiny legs while the chef brandishes a ladle' : 'A very small chef threatens a very large, very unwilling soup', '#33241a', RUST,
   place(CHEF_ART, 157, 28, 91) + actor('soup', escape ? 18 : 14, 17, escape ? 104 : 116, false, escape ? -9 : 0) +
-  (escape ? line('M54 105 L40 113 M76 104 L91 113 M8 67 L20 65 M5 79 L16 77', BONE, 3) : '') +
-  line('M184 69 L148 19', INK, 5) + shape('M136 9 L150 7 L160 20 L155 31 L144 29z', STEEL));
+  (escape ? line('M54 105 L40 113 M76 104 L91 113 M8 67 L20 65 M5 79 L16 77', BONE, 3) : ''));
 const hat = (x: number, y: number) => `<g transform="translate(${x} ${y})">${shape('M0 15 L5 8 L8 -4 L26 -4 L28 8 L36 15z', INK)}${flat('M8 4 L27 4 L28 9 L7 9z', BLOOD)}${shape('M27 7 L37 7 L37 18 L27 18z', BONE)}</g>`;
 const goose = (evidence = false) => panel(evidence ? 'The goose presents a pile of free campaign hats to a skeptical judge' : 'A small goose faces a human judge; its pile of stolen hats is larger than it is', '#22313d', MUSTARD,
-  actor('court-goose', 16, 28, 85) + giver('guild', 148, 7, 100) + desk(133, 83, 103) + gavel(215, 60, -25) +
+  actor('court-goose', 16, 28, 85) + place(JUDGE_ART, 148, 7, 100) +
+  shape('M207 63 L215 65 L222 73 L218 79 L210 76 L204 70z', PLUM) + desk(133, 83, 103) + gavel(215, 60, -25) +
+  shape('M216 71 L222 69 L227 74 L224 80 L218 78z', BONE) +
   hat(evidence ? 99 : 91, 94) + hat(evidence ? 102 : 94, 79) + hat(evidence ? 96 : 88, 64) + form(159, 72, .5));
 const parade = (stage: 'curb' | 'rain' | 'finish') => {
-  const snails = actor('snail', 10, 40, 77) + actor('snail', 1, 76, 37) + actor('snail', 42, 77, 40);
-  const flag = line('M66 72 L62 30', INK, 2.5) + shape('M62 29 L88 34 L64 43z', BLOOD);
+  const snails = actor('snail', 0, 61, 52) + actor('snail', 47, 85, 26) + actor('snail', 73, 88, 23);
+  const flag = line('M44 91 L40 54', INK, 2.5) + shape('M40 53 L64 58 L42 67z', BLOOD);
   return panel(stage === 'curb' ? 'Three snails queue behind their marshal at an absurdly large curb' : stage === 'rain' ? 'Rain floods the route as the snail marshal refuses to abandon the printed map' : 'A duck waits beyond the finish line while the snail parade inches closer', '#262b1c', MOSS,
     (stage === 'rain' ? flat('M0 99 L240 99 L240 117 L0 117z', '#3c5468') + line('M22 8 L18 20 M52 12 L48 24 M110 8 L106 20 M165 18 L161 30 M217 8 L213 20', STEEL, 2) : '') + snails + flag +
     (stage === 'curb' ? shape('M101 108 L101 73 L239 73 L239 118 L101 118z', STEEL) + black('M102 87 L239 87 L239 118 L102 118z') +

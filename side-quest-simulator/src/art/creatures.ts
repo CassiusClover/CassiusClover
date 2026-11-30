@@ -24,7 +24,9 @@ const knight = (dark: boolean) => piece({
   over: black('M44 22 L76 22 L75 29 L45 29z') + glare(60, 24, 7, dark ? BLOOD : BONE, 7) + line('M60 30 L60 40 M54 32 L54 38 M66 32 L66 38', INK, 1.4) +
     (dark
       ? flat('M22 30 L26 22 L28 32 L25 36z', ICE) + line('M48 52 L60 62 L72 52', '#6a6274', 1.6)
-      : shape('M40 58 L78 54 L82 78 L44 84z', BONE) + line('M48 64 L56 70 L62 62 L70 72 M50 76 L58 74', BLOOD, 1.6) + flat('M54 44 L66 44 L64 54 L56 54z', MUSTARD)),
+      : shape('M40 58 L78 54 L82 78 L44 84z', BONE) + line('M48 64 L56 70 L62 62 L70 72 M50 76 L58 74', BLOOD, 1.6) + flat('M54 44 L66 44 L64 54 L56 54z', MUSTARD)) +
+      (dark ? shape('M92 60 L100 59 L104 64 L102 71 L95 72 L91 67z', STEEL)
+        : shape('M37 65 L43 63 L47 68 L45 75 L39 76 L35 71z', STEEL) + shape('M77 62 L83 61 L87 66 L85 73 L79 74 L75 69z', STEEL)),
 });
 
 export const ART: Record<string, InkFigure> = {
@@ -34,7 +36,8 @@ export const ART: Record<string, InkFigure> = {
     sil: 'M20 108 L12 78 L18 50 L36 34 L49 36 L51 24 L60 20 L69 24 L71 36 L86 36 L102 54 L108 82 L100 108 L84 108 L88 80 L78 68 L76 108 L44 108 L42 70 L32 80 L36 108z',
     fill: MOSS,
     over: glare(60, 28, 5, MUSTARD, 7) + flat('M53 37 L55 30 L58 37z M62 37 L65 30 L67 37z', BONE) + line('M52 34 L68 34') +
-      line('M30 52 L40 46 M26 62 L36 58', INK, 1.6) + flat('M96 60 L100 58 L104 80 L100 96z', '#8fa860'),
+      line('M30 52 L40 46 M26 62 L36 58', INK, 1.6) + flat('M96 60 L100 58 L104 80 L100 96z', '#8fa860') +
+      shape('M103 56 L111 55 L115 60 L112 68 L105 69 L101 64z', MOSS) + line('M26 68 L24 80 L30 89', INK, 1.8),
   }),
   mimic: piece({
     bg: SOOT, back: MUSTARD, disc: [60, 50, 40],
@@ -60,7 +63,8 @@ export const ART: Record<string, InkFigure> = {
     sil: 'M48 14 L68 14 L74 22 L72 34 L66 38 L66 42 L82 46 L88 72 L80 72 L78 54 L72 54 L74 76 L70 76 L74 108 L62 108 L61 82 L57 82 L56 108 L44 108 L48 76 L44 76 L46 54 L40 54 L36 74 L26 72 L34 46 L52 42 L52 38 L46 34 L44 22z',
     fill: BONE,
     over: black('M49 21 L56 22 L55 28 L49 27z') + flat('M62 22 L69 21 L69 27 L63 28z', BLOOD) + line('M54 33 L64 33 M56 31 L56 36 M59 31 L59 36 M62 31 L62 36', INK, 1.2) +
-      line('M48 58 L60 60 M48 64 L60 66 M48 70 L60 72', INK, 1.6) + line('M62 60 L72 58 M62 66 L72 64', BONE, 1.4),
+      line('M48 58 L60 60 M48 64 L60 66 M48 70 L60 72', INK, 1.6) + line('M62 60 L72 58 M62 66 L72 64', BONE, 1.4) +
+      shape('M20 59 L26 58 L29 63 L27 69 L21 69 L18 65z', BONE),
   }),
   door: piece({
     bg: SOOT, back: '#7a8c96', disc: [60, 50, 42],
@@ -76,7 +80,8 @@ export const ART: Record<string, InkFigure> = {
     sil: 'M32 108 L28 60 L34 34 L48 18 L62 14 L76 20 L88 36 L92 62 L90 108 L82 94 L74 108 L66 92 L58 108 L50 94 L42 108z',
     fill: '#c9d4d8',
     over: black('M42 38 L54 41 L52 51 L43 48z') + flat('M66 41 L78 38 L77 48 L68 51z', '#4f6b7a') + black('M55 58 L65 58 L63 76 L57 76z') +
-      shape('M6 60 L30 54 L34 84 L10 90z', BONE) + line('M12 64 L26 61 M13 71 L28 68 M14 78 L24 76', INK, 1.6) + line('M30 66 L40 62', INK, 3),
+      shape('M6 60 L30 54 L34 84 L10 90z', BONE) + line('M12 64 L26 61 M13 71 L28 68 M14 78 L24 76', INK, 1.6) + line('M30 66 L40 62', INK, 3) +
+      shape('M29 64 L35 61 L40 65 L37 72 L31 74z', '#c9d4d8'),
   }),
   bandit: piece({
     bg: '#262b1c', back: MUSTARD, disc: [58, 44, 36],
@@ -85,7 +90,8 @@ export const ART: Record<string, InkFigure> = {
     over: flat('M46 30 L74 30 L72 46 L60 54 L48 46z', '#c9a37a') + black('M60 30 L74 30 L72 46 L60 54z') + black('M44 31 L76 31 L75 40 L45 40z') +
       glare(60, 33, 7, BONE, 8) + line('M52 46 L60 49 L68 46', INK, 1.8) + flat('M55 47 L57 50 L59 48z', BONE) +
       shape('M66 70 L96 66 L100 100 L70 104z', RUST) + flat('M70 74 L92 71 L95 96 L73 99z', BONE) +
-      line('M74 79 L77 82 L82 76 M74 88 L77 91 L82 85 M85 80 L91 79 M85 89 L91 88', INK, 1.6) + line('M40 70 L50 100', '#6d7a48', 1.6),
+      line('M74 79 L77 82 L82 76 M74 88 L77 91 L82 85 M85 80 L91 79 M85 89 L91 88', INK, 1.6) + line('M40 70 L50 100', '#6d7a48', 1.6) +
+      shape('M65 80 L71 77 L76 81 L75 88 L68 90 L64 86z', '#c9a37a') + shape('M94 81 L100 80 L104 85 L102 92 L96 93 L92 88z', '#c9a37a'),
   }),
   dragon: piece({
     bg: WINE, back: MUSTARD, disc: [64, 50, 40], shadow: 'L',
@@ -93,7 +99,8 @@ export const ART: Record<string, InkFigure> = {
     sil: 'M44 108 L40 84 L48 66 L44 50 L52 44 L50 30 L58 36 L64 28 L72 30 L88 40 L98 52 L84 54 L90 60 L76 62 L78 76 L88 90 L84 108 L70 108 L66 92 L60 108z',
     fill: BLOOD,
     over: slit(70, 40, -1, MUSTARD, 9) + flat('M80 54 L82 59 L84 54z M86 54 L87 58 L89 54z', BONE) + line('M62 70 L72 70 M62 78 L74 78 M64 86 L76 86', '#d9643a', 1.6) +
-      flat('M8 108 L12 98 L18 106 L22 94 L28 108z', MUSTARD),
+      flat('M8 108 L12 98 L18 106 L22 94 L28 108z', MUSTARD) +
+      shape('M74 80 L83 86 L91 83 L94 87 L81 94 L74 89z', BLOOD) + flat('M88 85 L90 90 L92 85z', BONE),
   }),
   sandwich: piece({
     bg: '#2a2030', back: '#8fae6a', disc: [60, 56, 42],
@@ -150,7 +157,8 @@ export const ART: Record<string, InkFigure> = {
     over: flat('M50 30 L70 30 L69 42 L60 48 L51 42z', BONE) + black('M60 30 L70 30 L69 42 L60 48z') + black('M46 32 L56 18 L68 20 L74 32 L66 26 L56 26z') +
       glare(60, 34, 5, MUSTARD, 6) + line('M55 42 L60 44 L66 41', INK, 1.6) +
       shape('M22 70 L44 64 L48 74 L34 80 L40 98 L26 106 L20 92 L28 84z', BONE) + line('M28 72 L40 69 M28 90 L34 96', INK, 1.4) +
-      line('M76 62 L96 40', INK, 2.5) + flat('M96 30 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z', MUSTARD),
+      line('M76 62 L96 40', INK, 2.5) + flat('M96 30 l3 7 l7 3 l-7 3 l-3 7 l-3 -7 l-7 -3 l7 -3z', MUSTARD) +
+      shape('M73 57 L80 55 L84 59 L81 65 L75 66z', BONE) + shape('M37 68 L43 66 L47 70 L45 76 L39 77z', BONE),
   }),
   knight: knight(false),
   blackknight: knight(true),
@@ -180,7 +188,8 @@ export const ART: Record<string, InkFigure> = {
     over: flat('M47 28 L73 28 L72 40 L66 48 L54 48 L48 40z', BONE) + black('M60 28 L73 28 L72 40 L66 48 L60 48z') +
       black('M51 33 L57 34 L56 38 L52 37z') + flat('M53 34.5 h2.5 v2 h-2.5z', GLOW) + flat('M63 34.5 h3 v2.5 h-3z', GLOW) +
       line('M55 44 v4 M58 44 v4 M62 44 v4 M65 44 v4', INK, 1.2) + shape('M46 26 L50 18 L54 24 L60 14 L66 24 L70 18 L74 26z', MUSTARD) +
-      line('M40 70 L44 96 M36 82 L38 100', '#7a5680', 1.6) + shape('M8 108 L20 80 L32 108z', MUSTARD) + line('M14 98 L26 98 M17 90 L23 90', INK, 1.6),
+      line('M40 70 L44 96 M36 82 L38 100', '#7a5680', 1.6) + shape('M8 108 L20 80 L32 108z', MUSTARD) + line('M14 98 L26 98 M17 90 L23 90', INK, 1.6) +
+      shape('M82 57 L91 57 L99 68 L95 76 L85 69z', PLUM) + shape('M96 65 L102 64 L105 69 L103 77 L97 77 L94 72z', BONE),
   }),
   sign: piece({
     bg: SOOT, back: BLOOD, disc: [60, 44, 36],
@@ -223,7 +232,9 @@ export const ART: Record<string, InkFigure> = {
     over: line('M42 40 L54 45 M78 40 L66 45', INK, 3) + glare(60, 48, 10, MUSTARD, 10) + flat('M58 52 L62 52 L64 62 L57 60z', '#6d8a45') +
       black('M44 64 L76 64 L72 74 L48 74z') + flat('M46 64 L50 70 L54 64 L58 70 L62 64 L66 70 L70 64 L74 69 L75 64z', BONE) +
       shape('M34 82 L86 80 L94 108 L28 108z', RUST) + black('M62 81 L86 80 L94 108 L60 108z') +
-      shape('M40 88 L46 88 L47 100 L39 100z', BLOOD) + shape('M52 86 L58 86 L59 100 L51 100z', GLOW) + flat('M70 90 h6 v10 h-6z', MUSTARD),
+      shape('M40 88 L46 88 L47 100 L39 100z', BLOOD) + shape('M52 86 L58 86 L59 100 L51 100z', GLOW) + flat('M70 90 h6 v10 h-6z', MUSTARD) +
+      shape('M32 66 L26 68 L19 81 L23 89 L31 88 L30 79 L37 72z', '#86a548') +
+      black('M86 69 L93 69 L101 82 L97 90 L89 89 L91 80 L84 75z') + line('M92 84 L96 84', MOSS, 1.6),
   }),
   statue: piece({
     bg: '#22313d', back: BONE, disc: [60, 44, 36],
