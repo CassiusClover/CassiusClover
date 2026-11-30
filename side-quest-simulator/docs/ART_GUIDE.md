@@ -4,6 +4,25 @@ Keep the original abstract look: angular silhouettes, thick black edges, large a
 
 The extra art should tell a joke through scale, staging and one recognisable prop. A dragon faces a mountain of tax forms; a goose claims a judge's bench; an embarrassed kraken wears swimming aids. Keep the gag legible inside a 320-pixel-wide phone panel.
 
+## Current cleanup workflow — November 12, 2026
+
+The original angular artwork is the approved direction. Earlier automated cleanup attempts have not been accepted. Use the editable original-master pack at `/Users/me/Documents/ChatGPT/Side Quest Simulator/outputs/master-art-handoff/`, starting with `START_HERE.md` and `ILLUSTRATOR_BRIEF.md`.
+
+The next art step is an illustrator-led calibration of four complete examples: orc barbarian, lich, dragon and goose courtroom. Review hands, grips, faces, teeth, shadows and overlaps together at phone size. Once that treatment is accepted, edit the shared bodies, heads and actor masters, then inspect the linked variants and scenes. Preserve existing unapproved working-tree changes until approved artwork is ready to integrate; the pack is extracted from the original source revision and does not approve those changes.
+
+## Clarity criteria
+
+The original angular, funky drawings are the approved style. The developer rejected smoother redesigns, detailed storybook art, polished animation, clay renders and rounded pictogram replacements. Improve the existing drawings directly.
+
+- Retain each drawing's silhouette, palette, thick mitered edges, flat fills and large black shadows.
+- Give visible arms deliberate endings and recognisable hands, with pose-specific wrists, thumbs and grips. Check deliberately concealed hands in context.
+- Keep weapon blades, hats and reaction poses inside the card frame across all ancestries. Fit the portrait when needed without stretching the drawing.
+- Remove accidental duplicate props and separate unintended overlaps. Preserve deliberate occlusion, such as hands behind shields or bodies behind a desk.
+- Review eyes, mouth, jaw and tooth placement as one face, retaining the half-shadow character and graphic simplicity.
+- Review reused actors in their quest panels as well as alone. A repair must work at phone size.
+
+Bounds-fitting, hand patches and scene changes from the earlier cleanup trials remain unapproved. SVG validity and automated coverage establish technical correctness; they do not establish that the artwork reads well or meets the user's visual expectations.
+
 ## Where it lives
 
 - `src/art/ink.ts`: shared palette, angular shapes, shadows and SVG instance identifiers.

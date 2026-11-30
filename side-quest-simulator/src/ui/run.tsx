@@ -109,15 +109,15 @@ export const BoardScreen = ({ run, tone, violence = 0, onPick, onQuit }: { run: 
   return <PlayScreen compact={short} contentKey={`board-${run.questIndex}`} header={<PlayHeader run={run} onClose={onQuit} tracker tone={tone} violence={violence} />} actions={
     <Button compact testID={`quest-${index}`} label={`Accept · ${questPay(run, offer)} gold reward`} kind="primary" onPress={() => onPick(index)} />
   }>
-    <OnWood style={st.heading}>{run.board.length === 1 ? 'The final posting' : 'Choose a job'}</OnWood>
+    {!short ? <OnWood style={st.heading}>{run.board.length === 1 ? 'The final posting' : 'Choose a job'}</OnWood> : null}
     <DmSays compact text={narrationFor(run, tone, violence)} />
     {run.board.map((job, i) => <Pressable key={job.objectiveId} testID={`offer-${i}`} accessibilityRole="button" accessibilityState={{ selected: i === index }} accessibilityLabel={t(objectiveOf(job.objectiveId).title, tone, violence)} onPress={() => setSelected(i)} style={[st.offer, short && { padding: 4 }, i === index && { borderColor: C.gold, borderWidth: 2 }]}>
       <Art art={artForObjective(job.objectiveId)} size={short ? 40 : 44} />
       <View style={{ flex: 1, gap: 2 }}><P style={{ fontSize: 15, lineHeight: 19, fontWeight: '700' }}>{t(objectiveOf(job.objectiveId).title, tone, violence)}</P>
         <Small style={{ fontSize: 11 }}>{TIER_NAMES[job.tier]} · {questPay(run, job)} gold</Small></View>
     </Pressable>)}
-    <Paper style={{ padding: short ? 8 : 12, gap: short ? 6 : 8 }}>
-      <Row><Art art={artForGiver(offer.giverId)} size={30} /><Small style={{ flex: 1 }}>{t(giverOf(offer.giverId).name, tone, violence)}</Small></Row>
+    <Paper style={{ padding: short ? 6 : 12, gap: short ? 4 : 8 }}>
+      <Row><Art art={artForGiver(offer.giverId)} size={short ? 24 : 30} /><Small style={{ flex: 1 }}>{t(giverOf(offer.giverId).name, tone, violence)}</Small></Row>
       <P style={{ fontSize: 16, lineHeight: 22 }}>Your job: {t(obj.task, tone, violence)}.</P>
       <Small>{t(twist.text, tone, violence)} {twist.note}{offer.tier === 2 ? '. Includes a relic offer.' : ''}</Small>
     </Paper>
@@ -132,7 +132,8 @@ export const CardScreen = ({ run, tone, violence = 0, onChoose, onBribe, onQuit 
   const card = currentCard(run)!;
   const q = run.quest!;
   const { height } = useWindowDimensions();
-  const denseChoices = height < 700 && card.choices.filter((c) => choiceUnlocked(run, c)).length > 3;
+  const visibleChoices = card.choices.filter((c) => choiceUnlocked(run, c));
+  const denseChoices = height < 700 && visibleChoices.length > 3;
   const panel = panelForCard(card.id, run.rival);
   const art = card.art ? artForObjective(card.art) : artForCard(card.id);
   const key = `${run.questIndex}-${q.cardIdx}`;
@@ -144,7 +145,8 @@ export const CardScreen = ({ run, tone, violence = 0, onChoose, onBribe, onQuit 
       const sub = choice.deal
         ? `${choice.deal.gold} gold${choice.deal.luck ? ` + ${choice.deal.luck} luck` : ''} · Guaranteed · No roll prize`
         : `${denseChoices ? '' : riskName[choice.risk] + ' · '}${choice.stat} ${signed(info.mod + info.bonus)} · DC ${info.dc} · ${Math.round(info.chance * 100)}%`;
-      return <View key={`${key}-${i}`} style={denseChoices ? { width: '49%' } : undefined}><Button compact testID={`choice-${i}`} label={t(choice.label, tone, violence)} sub={sub + (choice.hint ? `\n${choice.hint}` : '')} disabled={!canChoose(run, choice)} onPress={() => onChoose(i)} /></View>;
+      const fullWidth = visibleChoices.length % 2 === 1 && choice === visibleChoices[visibleChoices.length - 1];
+      return <View key={`${key}-${i}`} style={denseChoices ? { width: fullWidth ? '100%' : '49%' } : undefined}><Button compact testID={`choice-${i}`} label={t(choice.label, tone, violence)} sub={sub + (choice.hint ? `\n${choice.hint}` : '')} disabled={!canChoose(run, choice)} onPress={() => onChoose(i)} /></View>;
     })}
     </View>
     {!isClimax(run) ? <Pressable testID="bribe" accessibilityRole="button" accessibilityLabel={`Bribe your way past, ${bribeCost(run)} gold. No reward.`} disabled={!canBribe(run)} onPress={onBribe} style={{ minHeight: 32, alignItems: 'center', justifyContent: 'center', opacity: canBribe(run) ? 1 : .45 }}>
@@ -183,6 +185,11 @@ export const ResultScreen = ({ run, tone, violence = 0, onProceed, onReroll, onR
   const tint = res.outcome === 'crit' ? '#8a6410' : good ? C.green : C.red;
   const choice = res.choiceIdx >= 0 ? card.choices[res.choiceIdx] : null;
   const lethal = res.dmg >= run.hero.hp;
+  const die = hasRoll ? <D20 size={short ? 72 : 96} value={res.d20} rollKey={rollKey} outcome={res.outcome} onLanded={() => { setLandedKey(rollKey); onRevealed(good); }} />
+    : <Art art={card.art ? artForObjective(card.art) : artForCard(res.cardId)} size={72} />;
+  const verdict = <Row><HeroArt classId={run.hero.classId} ancestryId={run.hero.ancestryId} size={32} mood={!hasRoll ? 'neutral' : good ? 'triumphant' : 'disaster'} /><View><H2 style={{ color: tint }}>{outcomeTitle[res.outcome]}</H2>
+    {hasRoll ? <Small>Rolled {res.d20} {signed(res.mod + res.bonus)} = {res.total} · DC {res.dc}</Small> : null}
+  </View></Row>;
   return <PlayScreen compact={short} contentKey={rollKey} header={<PlayHeader run={run} />} actions={rolling
     ? <Button compact label="Rolling…" disabled onPress={() => {}} />
     : <>
@@ -191,12 +198,9 @@ export const ResultScreen = ({ run, tone, violence = 0, onProceed, onReroll, onR
     </>}>
     <Paper style={{ alignItems: 'center', gap: short ? 5 : 8, padding: short ? 10 : 12 }}>
       {choice && !short ? <Small style={{ fontWeight: '700', textAlign: 'center' }}>{t(choice.label, tone, violence)}</Small> : null}
-      {hasRoll ? <D20 size={short ? 72 : 96} value={res.d20} rollKey={rollKey} outcome={res.outcome} onLanded={() => { setLandedKey(rollKey); onRevealed(good); }} />
-        : <Art art={card.art ? artForObjective(card.art) : artForCard(res.cardId)} size={72} />}
-      {rolling ? <P>The die is cast…</P> : <>
-        <Row><HeroArt classId={run.hero.classId} ancestryId={run.hero.ancestryId} size={32} mood={!hasRoll ? 'neutral' : good ? 'triumphant' : 'disaster'} /><View><H2 style={{ color: tint }}>{outcomeTitle[res.outcome]}</H2>
-          {hasRoll ? <Small>Rolled {res.d20} {signed(res.mod + res.bonus)} = {res.total} · DC {res.dc}</Small> : null}
-        </View></Row>
+      {short ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'stretch' }}>{die}<View style={{ flex: 1 }}>{rolling ? <P>The die is cast…</P> : verdict}</View></View> : die}
+      {rolling ? (!short ? <P>The die is cast…</P> : null) : <>
+        {!short ? verdict : null}
         <P style={{ textAlign: 'center' }}>{choice ? textFor(run, good ? choice.win : choice.lose, tone, violence) : 'You pay the fee and are allowed through.'}</P>
         {res.dmg > 0 ? <View testID="injury-description"><Small style={{ textAlign: 'center' }}>{injuryDescription(res, violence)}</Small></View> : null}
         <Row style={{ justifyContent: 'center' }}>
@@ -234,12 +238,12 @@ export const BoonScreen = ({ run, tone, violence = 0, onPick, onPotion }: { run:
     <Pressable testID="potion" accessibilityRole="button" accessibilityLabel={`Buy a healing potion for ${potionCost(run)} gold and heal ${POTION_HEAL} HP`} disabled={!canBuyPotion(run)} onPress={onPotion} style={{ minHeight: 32, alignItems: 'center', justifyContent: 'center', opacity: canBuyPotion(run) ? 1 : .45 }}><Text style={{ fontSize: 12, color: C.parchmentDim }}>Healing potion · +{POTION_HEAL} HP · {potionCost(run)} gold</Text></Pressable>
   </>}>
     <Paper style={{ padding: short ? 8 : 12, gap: short ? 6 : 8 }}>
-      <Small style={{ fontWeight: '700', color: C.green }}>QUEST COMPLETE</Small>
+      <Small style={{ fontWeight: '700', color: C.green }}>QUEST COMPLETE{short ? ' · CHOOSE A BONUS' : ''}</Small>
       <Row><Art art={artForObjective(q.offer.objectiveId)} size={48} /><H2 style={{ flex: 1 }}>{t(objectiveOf(q.offer.objectiveId).title, tone, violence)}</H2></Row>
       <P>{q.climaxFailed ? `The job is finished, but the client has complaints. Half pay: ${run.payout} gold.` : `The client is satisfied. You collect ${run.payout} gold.`}</P>
     </Paper>
     <DmSays compact text={narrationFor(run, tone, violence)} live={isLiveNarration(run, tone, violence)} />
-    <OnWood style={st.heading}>Choose your bonus</OnWood>
+    {!short ? <OnWood style={st.heading}>Choose your bonus</OnWood> : null}
   </PlayScreen>;
 };
 
@@ -287,7 +291,7 @@ export const SummaryScreen = ({
   const tips = tipsFor(meta, run);
   const cls = classOf(run.hero.classId);
   return (
-    <PlayScreen actions={<>
+    <PlayScreen compact={short} actions={<>
       <Button compact
         testID="double-tips"
         kind="ad"
@@ -299,7 +303,7 @@ export const SummaryScreen = ({
       {notice ? <OnWood style={{ textAlign: 'center', color: C.gold }}>{notice}</OnWood> : null}
       <Button compact testID="collect" label={`Collect ${tips} tips`} kind="primary" disabled={busy} onPress={onCollect} />
     </>}>
-      <Paper style={{ gap: short ? 5 : 10, padding: short ? 12 : 16 }}>
+      <Paper style={{ gap: short ? 3 : 10, padding: short ? 10 : 16 }}>
         <Small style={{ fontWeight: '700', color: won ? C.green : C.red }}>{won ? 'A LEGEND RETIRES' : 'FINAL INVOICE'}</Small>
         <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
           <HeroArt classId={run.hero.classId} ancestryId={run.hero.ancestryId} size={short ? 56 : 80} mood={won ? 'triumphant' : 'disaster'} />

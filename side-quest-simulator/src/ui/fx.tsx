@@ -4,6 +4,7 @@ import { SvgXml } from 'react-native-svg';
 import { Art } from '../art/Art';
 import { ART } from '../art/creatures';
 import type { Outcome } from '../game/types';
+import { DICE_TIMING, scheduleDiceRoll } from './diceTiming';
 import { C, serif, useAnimationValue } from './kit';
 
 /** Native-driven animation everywhere except web, where the driver does not exist. */
@@ -59,12 +60,11 @@ const DmLine = ({ text, live = false, compact = false }: { text: string; live?: 
   }, [text]);
   if (!text) return null;
   return (
-    <Pressable onPress={() => setN(text.length)} accessibilityRole="text" accessibilityLabel={`Dungeon Master: ${text}`} style={[st.dm, compact && { padding: 0, paddingHorizontal: 2, borderWidth: 0, backgroundColor: 'transparent' }]}>
-      {!compact ? <Art art={ART.dm} size={52} /> : null}
+    <Pressable testID="dm-panel" onPress={() => setN(text.length)} accessibilityRole="text" accessibilityLabel={`Dungeon Master: ${text}`} style={[st.dm, compact && st.dmCompact]}>
+      <Art art={ART.dm} size={compact ? 40 : 52} />
       <View style={{ flex: 1 }}>
-        {!compact ? <Text style={st.dmCap}>THE DUNGEON MASTER{live ? '   IMPROVISING' : ''}</Text> : null}
+        <Text style={[st.dmCap, compact && { fontSize: 9, letterSpacing: 0.8 }]}>THE DUNGEON MASTER{live ? ' · IMPROVISING' : ''}</Text>
         <Text style={[st.dmText, compact && { fontSize: 13, lineHeight: 18 }]}>
-          {compact ? <Text style={{ color: C.gold, fontStyle: 'normal', fontWeight: '700' }}>DM: </Text> : null}
           {text.slice(0, n)}
           <Text style={{ color: 'transparent' }}>{text.slice(n)}</Text>
         </Text>
@@ -109,33 +109,39 @@ export const D20 = ({
     pop.setValue(1);
     shake.setValue(0);
     burst.setValue(0);
-    Animated.parallel([
-      Animated.timing(drop, { toValue: 1, duration: 820, easing: Easing.bounce, useNativeDriver: ND }),
-      Animated.timing(spin, { toValue: 1, duration: 1000, easing: Easing.out(Easing.cubic), useNativeDriver: ND }),
-    ]).start();
-    // Rattle through faces, slowing down as the die settles.
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    let at = 0;
-    for (let gap = 45; at < 940; gap *= 1.16) {
-      at += gap;
-      timers.push(setTimeout(() => setShown(1 + Math.floor(Math.random() * 20)), at));
-    }
-    timers.push(setTimeout(() => {
-      setShown(value);
-      setLandedKey(rollKey);
-      Animated.sequence([
-        Animated.timing(pop, { toValue: 1.26, duration: 110, useNativeDriver: ND }),
-        Animated.spring(pop, { toValue: 1, friction: 4, tension: 160, useNativeDriver: ND }),
-      ]).start();
-      if (outcome === 'fumble' || outcome === 'fail') {
-        Animated.timing(shake, { toValue: 1, duration: outcome === 'fumble' ? 620 : 320, easing: Easing.linear, useNativeDriver: ND }).start();
-      }
-      if (outcome === 'crit' || outcome === 'success') {
-        Animated.timing(burst, { toValue: 1, duration: outcome === 'crit' ? 900 : 520, easing: Easing.out(Easing.quad), useNativeDriver: ND }).start();
-      }
-      landedCb.current();
-    }, 1060));
-    return () => timers.forEach(clearTimeout);
+    const motion = Animated.parallel([
+      Animated.timing(drop, { toValue: 1, duration: DICE_TIMING.drop, easing: Easing.bounce, useNativeDriver: ND }),
+      Animated.timing(spin, { toValue: 1, duration: DICE_TIMING.spin, easing: Easing.out(Easing.cubic), useNativeDriver: ND }),
+    ]);
+    const settle = Animated.sequence([
+      Animated.timing(pop, { toValue: 1.12, duration: 160, easing: Easing.out(Easing.quad), useNativeDriver: ND }),
+      Animated.timing(pop, { toValue: 1, duration: 240, easing: Easing.out(Easing.quad), useNativeDriver: ND }),
+    ]);
+    motion.start();
+    const cancelRoll = scheduleDiceRoll({
+      onFace: () => setShown(1 + Math.floor(Math.random() * 20)),
+      onLand: () => {
+        setShown(value);
+        settle.start();
+      },
+      onReveal: () => {
+        setLandedKey(rollKey);
+        if (outcome === 'fumble' || outcome === 'fail') {
+          Animated.timing(shake, { toValue: 1, duration: outcome === 'fumble' ? 620 : 320, easing: Easing.linear, useNativeDriver: ND }).start();
+        }
+        if (outcome === 'crit' || outcome === 'success') {
+          Animated.timing(burst, { toValue: 1, duration: outcome === 'crit' ? 900 : 520, easing: Easing.out(Easing.quad), useNativeDriver: ND }).start();
+        }
+        landedCb.current();
+      },
+    });
+    return () => {
+      cancelRoll();
+      motion.stop();
+      settle.stop();
+      shake.stopAnimation();
+      burst.stopAnimation();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rollKey]);
 
@@ -224,6 +230,7 @@ const st = StyleSheet.create({
     flexDirection: 'row', gap: 10, alignItems: 'center', backgroundColor: '#1c1622', borderRadius: 10, padding: 10,
     borderWidth: 1, borderColor: '#5a3b5e',
   },
+  dmCompact: { padding: 5, gap: 8, borderRadius: 8 },
   dmCap: { fontSize: 10, fontWeight: '700', letterSpacing: 1.2, color: C.gold, marginBottom: 2 },
   dmText: { fontFamily: serif, fontSize: 15, lineHeight: 21, color: C.cream, fontStyle: 'italic' },
 });

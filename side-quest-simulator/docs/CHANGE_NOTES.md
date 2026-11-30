@@ -37,3 +37,13 @@ Use [STORY_GUIDE.md](STORY_GUIDE.md) and `stories/TEMPLATE.json.example`. New jo
 
 - STR, DEX, CON, INT, WIS and CHA modifiers now stay visible in one compact row below the health bar on quest, board, roll and reward screens. Values use the current hero stats, including equipment and upgrades; situational roll bonuses remain on each choice.
 - Trimmed spacing on short screens to preserve the fixed choice area. Reviewed ten scenarios at 390×756 and 375×580 with default text size; all fit without scrolling. Larger accessibility text can still scroll in the reading area. Evidence is in `compact-layout-check.json` and `stats-visible.jpg`.
+
+## Dice landing pause
+
+- Slowed the d20's tumble and face changes, then separated the final number from the result reveal. The number appears at 1,360 ms and remains neutral for 500 ms while the die settles; the result colour, rays or shake, verdict and continuation callback begin at 1,860 ms.
+- Cancel pending face changes and result callbacks when a roll is replaced or the screen closes. Timing tests cover the neutral hold, slowing face changes and cancellation before and after landing.
+
+## Dungeon Master portrait restored
+
+- Restored the original hooded Dungeon Master beside his narration in a compact plum panel, with a full nameplate instead of the bare `DM:` prefix. British phrasing, typed narration and tap-to-finish remain.
+- On short screens, the die and verdict share a row, odd finale choices fill the last row, and repeated headings use less space. All six stat modifiers and fixed actions remain visible. Twenty mobile-size browser cases fit without scrolling; evidence is in `dm-layout-check.json` and `dm-restored.jpg`.
